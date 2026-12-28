@@ -203,15 +203,23 @@ client/server certificates in `CurrentUser\My` and a temporary CA in
 user and can require manual confirmation of a Windows security dialog.**
 The test subjects are `MTLSTestCPPWin32_CA_YYYYMMDDHHmm`,
 `MTLSTestCPPWin32_Server_YYYYMMDDHHmm`, and
-`MTLSTestCPPWin32_Client_YYYYMMDDHHmm`. No machine-wide store is changed.
+`MTLSTestCPPWin32_Client_YYYYMMDDHHmm`. By default no machine-wide store is changed.
+Setting `MTLS_TEST_ROOT_STORE=LocalMachine` instead installs the temporary root
+in `LocalMachine\Root`; this requires administrator permissions and temporarily
+trusts the test CA for all users. Use it only on an isolated test machine.
 
 Cleanup removes and verifies the exact test certificates and deletes their
 private keys. Until cleanup succeeds, the fixture retains a journal at
 `%TEMP%\mtls-e2e-certificates-<id>.txt`. If the test host is forcibly terminated,
 inspect the specific journal for that run, remove only its listed thumbprints
-from the indicated CurrentUser stores, delete the listed My certificates'
+from the indicated stores, delete the listed My certificates'
 private keys, and verify removal before deleting the journal. Never clean up
 by subject alone.
+
+The manually dispatched GitHub Actions workflow builds and tests on a hosted
+`windows-latest` runner. It uses `LocalMachine\Root` for non-interactive test
+trust and publishes the x64 Release executables, DLLs and test results as
+workflow artifacts.
 
 By default the harness selects the latest built Debug/Release binaries.
 `MTLS_TEST_CLIENT`, `MTLS_TEST_SERVER` (the managed server DLL), and
